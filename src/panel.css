@@ -1,0 +1,149 @@
+body{margin:0;color:var(--joplin-color,#273544);font:var(--joplin-font-size,14px) var(--joplin-font-family,sans-serif)}
+#bco{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header,.row,footer div{display:flex;align-items:center;gap:3px}
+header,footer,.info{padding:6px 9px}
+strong,.name{display:block;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+header{font-size:1.12em}
+button,input{font:inherit;color:inherit;background:transparent;border:0;border-radius:7px;min-height:36px;min-width:30px;cursor:pointer}
+button:hover,.selected,footer button{background:rgba(69,145,192,.16)}
+button:disabled{opacity:.35}
+.grip{touch-action:none;cursor:grab;user-select:none}
+section{overflow:auto;flex:1;overscroll-behavior:contain}
+.row,footer{border-top:1px solid rgba(128,128,128,.2)}
+.drop{outline:2px solid #269c93;outline-offset:-2px}
+footer div{margin-top:5px;flex-wrap:wrap}
+footer button{flex:auto}
+input{width:4em;border:1px solid #84949f;text-align:center;min-height:31px}
+.info,p{font-size:.9em;overflow-wrap:anywhere;opacity:.86}
+.info{max-height:24vh;overflow:auto}
+p{margin:8px}
+.busy section,.busy footer{pointer-events:none;opacity:.6}
+@media(pointer:coarse){button{min-height:44px;min-width:38px}}
+#bco [hidden]{display:none!important}
+#bco{--caret:32px}
+/* All levels share a single step. Keep room for text and controls even if
+   exceptionally deep trees require scrolling the whole list horizontally. */
+#bco .notebookTree{
+  --indent-step:max(9px,min(clamp(11px,3.8vw,16px),calc(38vw / var(--tree-depth))));
+  --branch:var(--indent-step);
+}
+@supports (width:round(down,12.5px,1px)){
+  #bco .notebookTree{--branch:round(down,var(--indent-step),1px)}
+}
+#bco .notebookTree .row{min-width:calc(168px + var(--tree-depth) * var(--branch));box-sizing:border-box}
+#bco .grip{flex:0 0 30px;padding:0}
+@media(pointer:coarse){#bco .grip{flex-basis:38px}}
+#bco header button[aria-pressed=true]{background:rgba(38,156,147,.23);box-shadow:inset 0 -2px #269c93}
+#bco .row{gap:0;border:0;box-shadow:inset 0 -1px rgba(128,128,128,.15)}
+#bco .name{min-width:0;padding:0 3px}
+#bco .caret,#bco .leaf{flex:0 0 var(--caret);min-width:0;padding:0;text-align:center}
+#bco .leaf:after{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.5;vertical-align:middle}
+.guides{display:flex;align-self:stretch;flex:none;overflow:visible;flex-direction:row;justify-content:flex-start;opacity:.52;pointer-events:none}
+.guides i{position:relative;flex:none;width:var(--branch)}
+.guides i:before,.guides i:after{position:absolute;left:0}
+.guides .line:before,.guides .fork:before,.guides .end:before{content:'';border-left:1px solid;top:0;bottom:0}
+.guides .end:before{bottom:50%}
+.guides .fork:after,.guides .end:after{content:'';top:50%;width:calc(var(--branch) - 7px);border-top:1px solid}
+#bco .guides{transform:translateX(calc(var(--caret)/2));margin-right:0}
+#bco footer{max-height:42vh;overflow:auto;padding:4px 8px}
+#bco footer strong{display:none}
+#bco footer button{font-size:.92em;min-height:34px}
+#bco footer div{margin-top:3px}
+#bco footer button:disabled{opacity:.42}
+#bco .info{padding:3px 8px;font-size:.84em}
+#bco .openItem{position:relative;flex-shrink:0}
+#bco .openItem:before,#bco .openItem:after{content:'';position:absolute;left:50%;top:50%}
+#bco .openItem:before{width:14px;height:1.6px;background:currentColor;transform:translate(-50%,-50%) rotate(-45deg)}
+#bco .openItem:after{width:9px;height:9px;border-top:1.6px solid;border-right:1.6px solid;transform:translate(-44%,-56%)}
+
+#bco .caret::before{content:'';display:block;margin:auto;width:0;height:0;
+  border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid currentColor}
+#bco .caret[aria-expanded=true]::before{transform:rotate(90deg)}
+#bco .noteCount{flex:none;padding:0 2px 0 4px;min-width:1.2em;text-align:right;font-size:.84em;font-variant-numeric:tabular-nums;opacity:.72}
+#bco .row.activeFolder{border-inline-start:3px solid #269c93}
+#bco .activeFolder .grip{margin-inline-start:-3px}
+#bco .activeFolder .name{font-weight:600}
+#bco .sortNotes{opacity:.8;font-size:1.12em}
+#bco.desktop .noteCount{font-size:.96em;opacity:.82}
+#bco .addNotebook{font-size:1.35em;line-height:1}
+#bco nav{display:flex;gap:6px;padding:0 8px 4px}
+#bco nav button{flex:1;background:rgba(69,145,192,.12);padding:0 5px}
+#bco nav button:hover,#bco .syncBar button:hover{background:rgba(69,145,192,.24)}
+#bco .syncBar{padding:6px 8px;border-top:1px solid #8884}
+#bco .syncBar button,#bco .more{width:100%;border:1px solid #8888}
+#bco .browseNote{display:block;width:100%;padding:7px 10px;text-align:left;border-bottom:1px solid #8883;border-radius:0}
+#bco .browseNote small{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.68}
+#bco section{min-height:0}
+#bco .tabs{display:flex;flex:1;min-width:0;gap:3px}
+#bco .tabs button{font-size:.92em;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px}
+#bco .tabs button[aria-pressed=true]{font-weight:600;background:transparent}
+#bco nav input{flex:1;min-width:0;width:0;box-sizing:border-box;text-align:left;padding:4px 8px;cursor:text;border-color:#8888;font-size:.95em}
+#bco nav input::placeholder{color:inherit;opacity:.65}
+#bco nav button{flex:0 0 auto;padding:0 9px}
+#bco .tagEntry,#bco .matchName{display:block;text-align:left;padding:9px 10px;overflow-wrap:anywhere}
+#bco .tagEntry{width:100%;border-radius:0;border-bottom:1px solid #8883}
+#bco .tagEntry::before{content:'#';opacity:.6;margin-right:10px}
+#bco .tagEntry.picked{background:#4591c030;box-shadow:inset 3px 0 #269c93}
+#bco .matchName{flex:1;min-width:0}
+#bco .matchName strong{white-space:normal}
+#bco .matchName small{display:block;opacity:.73;margin-top:3px}
+@media(max-width:280px){
+  #bco header{padding:3px 4px;gap:1px}
+  #bco .tabs button{padding:0 3px;font-size:.84em}
+  #bco nav{flex-wrap:wrap;gap:3px}
+  #bco nav input{flex:1 0 100%;width:100%}
+  #bco nav button{width:100%;min-height:30px}
+}
+#bco .row{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#bco .relocate{box-sizing:border-box;width:min(94vw,420px);max-width:96vw;max-height:96vh;
+ margin:auto;padding:12px;border:1px solid #8886;border-radius:12px;color:inherit;
+ background:var(--joplin-background-color,#fff);box-shadow:0 6px 26px #0003}
+#bco .relocate::backdrop{background:#0007}
+#bco .relocate[open]{display:flex;flex-direction:column;gap:8px}
+#bco .relocate.picker{height:min(94vh,700px)}
+#bco .moveTitle,#bco .moveButtons{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#bco .moveTitle b{overflow-wrap:anywhere;max-height:17vh;overflow:auto}
+#bco .moveTitle button{font-size:1.35em}
+#bco .moveAction,#bco .moveButtons button{padding:5px 8px;background:#8882}
+#bco .moveButtons button{flex:auto}
+#bco .moveButtons .primary{background:#176d74;color:white}
+#bco .moveStatus,#bco .moveOrigin{font-size:.9em;overflow-wrap:anywhere;opacity:.85;max-height:14vh;overflow:auto}
+#bco .relocate input{flex:none;padding:6px 8px;width:100%;text-align:left;cursor:text;box-sizing:border-box}
+#bco .relocate input::placeholder{color:inherit;opacity:.65}
+#bco .destinations{flex:1;overflow:auto;overscroll-behavior:contain}
+#bco .destinations button{display:block;width:100%;padding:9px 7px;text-align:left;border-bottom:1px solid #8883;overflow-wrap:anywhere}
+#bco .destinations small{display:block;opacity:.75;margin-top:3px}
+#bco .destinations [aria-pressed=true]{background:#269c9333;box-shadow:inset 3px 0 #269c93}
+@media(max-width:245px){#bco .moveButtons{flex-wrap:wrap}#bco .relocate{padding:8px}}
+
+/* Only the plugin's desktop lists. Keep native controls for touch and forced colors. */
+@media (forced-colors: none) {
+  #bco.desktop :is(section,.destinations,.info,footer,.moveTitle b,.moveOrigin,.moveStatus) {
+    --bco-ink:var(--joplin-color,#677887);
+    scrollbar-width:auto;
+    scrollbar-color:auto;
+  }
+  #bco.desktop ::-webkit-scrollbar {width:10px;height:10px;background:transparent}
+  #bco.desktop ::-webkit-scrollbar-button {display:none;height:0;width:0}
+  #bco.desktop ::-webkit-scrollbar-track,
+  #bco.desktop ::-webkit-scrollbar-track-piece,
+  #bco.desktop ::-webkit-scrollbar-corner {background:transparent}
+  #bco.desktop ::-webkit-scrollbar-thumb {
+    min-height:28px;
+    background-color:rgba(125,138,150,.68);
+    background-color:color-mix(in srgb,var(--bco-ink) 35%,transparent);
+    border:2px solid transparent;
+    border-radius:8px;
+    background-clip:padding-box;
+  }
+  #bco.desktop ::-webkit-scrollbar-thumb:hover {
+    background-color:color-mix(in srgb,var(--bco-ink) 54%,transparent);
+  }
+  #bco.desktop ::-webkit-scrollbar-thumb:active {
+    background-color:color-mix(in srgb,var(--bco-ink) 72%,transparent);
+  }
+}
+
+/* Hide only the scrollbar of the main lists. Keep their native scrolling. */
+#bco.desktop.noScrollBar > section {scrollbar-width:none}
+#bco.desktop.noScrollBar > section::-webkit-scrollbar {display:none;width:0;height:0}

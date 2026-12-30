@@ -1,0 +1,17 @@
+name: Build Better Custom Order
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sh build.sh && node tests/check.js && node tests/sync.js && node tests/relocation.js && node tests/perf.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: better-custom-order
+          path: better-custom-order.jpl

@@ -1,0 +1,44 @@
+const assert=require('node:assert/strict');
+const mock=require('./check');
+(async()=>{
+ const {folders,handler,notes,api,begin,finish,fail}=await mock('mobile');
+ const make=(id,parent_id,title)=>({id,parent_id,title});
+ folders.push(make('a','f','Проект'),make('b','a','Вложенный'),make('c','g','Проект'));
+ const source={id:'f',parent:''};
+ const destinations=params=>handler({action:'destinations',...params});
+ const move=(params,data,to)=>handler({action:'reparent',...params,to,paths:JSON.stringify([data.origin,data.choices.find(x=>x.id===to)?.path])});
+ const before=JSON.stringify(notes);
+ await api.userDataSet(2,'f','rank.v1',420);
+ const options=await destinations(source);
+ for(const id of ['','f','a','b','missing']){
+   assert(!options.choices.some(c=>c.id===id));
+   assert((await move(source,options,id)).error);
+ }
+ const project=folders.find(f=>f.id==='c');
+ project.title='Другое';
+ assert.match((await move(source,options,'c')).error,/Путь изменился/);
+ project.title='Проект';
+ project.parent_id='b';
+ assert.match((await move(source,options,'c')).error,/ветки/);
+ project.parent_id='g';
+ await begin();
+ assert.match((await move(source,options,'c')).error,/Синхронизация/);
+ await finish();
+ const result=await move(source,options,'c');
+ assert.equal(result.rows.find(f=>f.id==='f').parent_id,'c');
+ assert.equal(result.rows.find(f=>f.id==='f').rank,420);
+ assert.equal(JSON.stringify(notes),before);
+ assert.equal(result.rows.find(f=>f.id==='b').parent_id,'a');
+ assert.equal(result.rows.find(f=>f.id==='a').parent_id,'f');
+ assert.match((await move(source,options,'c')).error,/изменилось/);
+ const nested={id:'f',parent:'c'};
+ const dest=await destinations(nested);
+ assert(dest.choices.some(c=>c.id===''));
+ assert(!dest.choices.some(c=>c.id==='c'));
+ assert.equal((await move(nested,dest,'')).rows.find(f=>f.id==='f').parent_id,'');
+ project.share_id='external';
+ assert(!((await destinations(source)).choices.some(c=>c.id==='c')));
+ fail();assert.match((await move(source,options,'g')).error,/READ_ONLY/);
+ assert.equal(folders[0].parent_id,'');
+ console.log('Relocation: root, subtree, notes, rank, stale paths, cycles, sync, share and write refusal OK');
+})();

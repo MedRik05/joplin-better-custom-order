@@ -1,0 +1,11 @@
+{
+  "manifest_version": 1,
+  "id": "io.github.bettercustomorder.joplin",
+  "app_min_version": "3.7",
+  "platforms": ["desktop", "mobile"],
+  "version": "0.5.4",
+  "name": "Better Custom Order",
+  "author": "Better Custom Order contributors",
+  "description": "Reorder notebooks and notes by drag or exact position. Ручная сортировка блокнотов и заметок.",
+  "keywords": ["sort","folders","custom order","notes","порядок"]
+}
